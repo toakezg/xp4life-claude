@@ -52,7 +52,7 @@ export type Outcome = {
 
 /** Tiers Claude may propose; legendary and above are earned, not assigned. */
 export const PROPOSABLE: Tier[] = ['common', 'uncommon', 'rare', 'epic']
-export const MAX_CLAUDE_QUESTS = 20
+export const MAX_CLAUDE_QUESTS = 40
 /**
  * How long a session's own failure can still be slain through `afterFailure`, and so how
  * long a slain failure is remembered: a failure is slain after it ran, so its record

@@ -143,22 +143,22 @@ describe('quests', () => {
     expect(done.save.quests.find(q => q.id === 'q-1')?.tasks[0]?.done).toBe(true)
   })
 
-  test('the log holds 20 of Claude quests until one is finished or abandoned', async () => {
+  test('the log holds 40 of Claude quests until one is finished or abandoned', async () => {
     const propose = (save: ReturnType<typeof start>, n: number) =>
       apply(save, { kind: 'propose', quest: { name: `Quest ${n}`, objective: 'x', category: 'build', tier: 'common', tasks: ['a'] } }, NOW)
-    expect(MAX_CLAUDE_QUESTS).toBe(20)
+    expect(MAX_CLAUDE_QUESTS).toBe(40)
     let save = start()
-    for (let i = 1; i <= 20; i += 1) {
+    for (let i = 1; i <= MAX_CLAUDE_QUESTS; i += 1) {
       const out = propose(save, i)
       expect(out.error).toBeUndefined()
       save = out.save
     }
-    const full = propose(save, 21)
+    const full = propose(save, MAX_CLAUDE_QUESTS + 1)
     expect(full.error).toBeDefined()
     expect(full.save.quests).toHaveLength(save.quests.length)
 
     save = apply(save, { kind: 'abandon', questId: 'q-1' }, NOW).save
-    expect(propose(save, 21).error).toBeUndefined()
+    expect(propose(save, MAX_CLAUDE_QUESTS + 1).error).toBeUndefined()
   })
 })
 
