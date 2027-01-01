@@ -415,3 +415,28 @@ test('/quest shows a quest another session saved', async ($, on) => {
 
   expect(await ui.find({ type: 'Text', text: /Reopen the Phone Gate/ })).toBeDefined()
 })
+test('a quest ready to claim is listed above the unfinished ones', async ($, on) => {
+  mock.clock(on, { now: NOW })
+  const disk = sharedStore(on)
+  disk.set('save', loadSave(undefined, '2026-10-13'))
+  otherSessionProposes(disk)
+  const before = disk.get('save') as Save
+  const isNewest = (q: Save['quests'][number]) => q.name === 'Reopen the Phone Gate'
+  expect(before.quests.findIndex(isNewest)).toBeGreaterThan(0)
+  disk.set('save', {
+    ...before,
+    quests: before.quests.map(q => (isNewest(q) ? { ...q, tasks: q.tasks.map(t => ({ ...t, done: true })) } : q)),
+  })
+  on('command.run', () => ({ text: '' }))
+  on('ui.open', () => ({ value: { isPlaced: true as const } }))
+  await $.command.run({ command: 'quest', args: 'quests' } as never)
+
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount(pane(surface))
+    // `find` answers the first match in drawing order.
+    expect((await ui.find({ type: 'Text', text: /◆/ }))?.text).toContain('Reopen the Phone Gate')
+    expect(await ui.find({ key: 'claim-q-1' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /First Light/ })).toBeDefined()
+    await ui.unmount()
+  }
+})

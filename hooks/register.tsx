@@ -264,7 +264,9 @@ const heroCard = ($: EngineInterface, e: RenderEvent, els: Els, s: Save, now: nu
 
 const questsTab = ($: EngineInterface, els: Els, s: Save) => {
   const { Box, Text, Button } = els
-  const active = s.quests.filter(q => q.status === 'active')
+  const open = s.quests.filter(q => q.status === 'active')
+  // Ready ones first: a long log would otherwise leave the newest Claim button far out of view.
+  const active = [...open.filter(isQuestReady), ...open.filter(q => !isQuestReady(q))]
   const done = s.quests.filter(q => q.status === 'completed').length
   return (
     <Box flexDirection="column" gap={1}>
