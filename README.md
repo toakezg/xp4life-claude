@@ -45,7 +45,7 @@ claude --plugin-dir path/to/xp4life-claude
 | | |
 | --- | --- |
 | The band above the prompt | Title, level, XP bar, streak, current quest, last gain |
-| `/quest` | The quest log: Quests, Hero, Deeds, Titles, Loot (keys 1 to 5) |
+| `/quest` | The quest log: Quests, Hero, Deeds, Titles, Loot (keys 1 to 5); quests ready to claim come first |
 | `/quest hero` | Open straight to a tab |
 | `/xp` | Your hero card in the transcript |
 | "propose a quest for ..." | Claude adds a quest to your log |
